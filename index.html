@@ -1,1 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>自動車運転シミュレーション</title>
 
+<style>
+
+body{
+margin:0;
+background:#87ceeb;
+font-family:sans-serif;
+text-align:center;
+}
+
+h1{
+margin:10px;
+}
+
+#game{
+width:400px;
+height:600px;
+margin:auto;
+background:#555;
+position:relative;
+overflow:hidden;
+border:5px solid #333;
+}
+
+.roadLine{
+position:absolute;
+width:10px;
+height:60px;
+background:white;
+left:195px;
+}
+
+#car{
+position:absolute;
+width:40px;
+height:70px;
+background:red;
+bottom:50px;
+left:180px;
+border-radius:10px;
+}
+
+.enemy{
+position:absolute;
+width:40px;
+height:70px;
+background:blue;
+top:-80px;
+border-radius:10px;
+}
+
+#score{
+font-size:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🚗運転シミュレーションゲーム</h1>
+<p>↑↓←→キーで操作</p>
+<div id="score">スコア:0</div>
+
+<div id="game">
+
+<div id="car"></div>
+
+</div>
+
+<script>
+
+const game=document.getElementById("game")
+const car=document.getElementById("car")
+const scoreDisplay=document.getElementById("score")
+
+let carX=180
+let speed=0
+let score=0
+
+let keys={}
+
+let enemies=[]
+
+document.addEventListener("keydown",(e)=>{
+keys[e.key]=true
+})
+
+document.addEventListener("keyup",(e)=>{
+keys[e.key]=false
+})
+
+function createLines(){
+
+for(let i=0;i<8;i++){
+
+let line=document.createElement("div")
+line.className="roadLine"
+line.style.top=(i*80)+"px"
+
+game.appendChild(line)
+
+}
+
+}
+
+function moveLines(){
+
+let lines=document.querySelectorAll(".roadLine")
+
+lines.forEach(line=>{
+
+let top=parseInt(line.style.top)
+
+top+=speed
+
+if(top>600){
+top=-60
+}
+
+line.style.top=top+"px"
+
+})
+
+}
+
+function createEnemy(){
+
+if(Math.random()<0.02){
+
+let enemy=document.createElement("div")
+enemy.className="enemy"
+
+enemy.style.left=(Math.random()*360)+"px"
+
+game.appendChild(enemy)
+
+enemies.push(enemy)
+
+}
+
+}
+
+function moveEnemies(){
+
+enemies.forEach((enemy,i)=>{
+
+let top=enemy.offsetTop
+
+top+=speed+2
+
+enemy.style.top=top+"px"
+
+if(top>600){
+
+enemy.remove()
+enemies.splice(i,1)
+score+=10
+scoreDisplay.innerText="スコア:"+score
+
+}
+
+if(collision(car,enemy)){
+alert("ゲームオーバー\nスコア:"+score)
+location.reload()
+}
+
+})
+
+}
+
+function collision(a,b){
+
+let aRect=a.getBoundingClientRect()
+let bRect=b.getBoundingClientRect()
+
+return !(
+aRect.bottom<bRect.top||
+aRect.top>bRect.bottom||
+aRect.right<bRect.left||
+aRect.left>bRect.right
+)
+
+}
+
+function update(){
+
+if(keys["ArrowUp"]) speed=5
+else speed=2
+
+if(keys["ArrowLeft"]) carX-=5
+if(keys["ArrowRight"]) carX+=5
+
+if(carX<0) carX=0
+if(carX>360) carX=360
+
+car.style.left=carX+"px"
+
+moveLines()
+createEnemy()
+moveEnemies()
+
+requestAnimationFrame(update)
+
+}
+
+createLines()
+update()
+
+</script>
+
+</body>
+</html>
